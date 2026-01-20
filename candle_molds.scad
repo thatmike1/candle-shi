@@ -237,6 +237,34 @@ module logo_emboss_cylinder(
 }
 
 // ============================================
+// MODULE: logo_deboss_cylinder (BOSL2 version)
+// ============================================
+// Creates a debossed (cut-in) logo that curves around the cylinder surface
+// Use with difference() to subtract from vessel
+// REQUIRES: BOSL2 library installed in OpenSCAD libraries folder
+//
+// Parameters:
+//   cylinder_diameter - Diameter of the cylinder to deboss into
+//   logo_width        - Desired width of the logo (arc length on surface)
+//   depth             - How deep to cut (0.5-0.6mm typical)
+//   z_position        - Height on cylinder where logo center goes
+//
+module logo_deboss_cylinder(
+    cylinder_diameter,
+    logo_width,
+    depth,
+    z_position
+) {
+    radius = cylinder_diameter / 2;
+
+    // Position at correct height, rotate to front (+Y direction)
+    translate([0, 0, z_position])
+        rotate([0, 0, -90])  // Rotate so logo faces +Y
+            cylindrical_extrude(or=radius, ir=radius - depth)
+                logo_2d_scaled(logo_width);
+}
+
+// ============================================
 // MODULE: logo_deboss_flat
 // ============================================
 // Creates a debossed (cut-in) logo for flat surfaces

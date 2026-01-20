@@ -3,47 +3,40 @@
 // ============================================
 // Positive model for silicone mold making
 // Final product: Concrete coaster for 14cm candle
-//
-// Specs from doc:
-//   - Inner diameter (bottom): 144mm (candle is 140mm + 2mm clearance each side)
-//   - Outer diameter: 160mm (wall ~8mm)
-//   - Total height: 20mm
-//   - Bottom thickness: 8mm
-//   - Inner walls: 95-100 deg (5-10 deg draft, opening outward)
-//   - Logo: Debossed on bottom, 0.4mm, MIRRORED
 // ============================================
 
 use <candle_molds.scad>
 
-// === COASTER PARAMETERS ===
+// ╔════════════════════════════════════════════╗
+// ║  TWEAK THESE VALUES TO CUSTOMIZE MODEL     ║
+// ╚════════════════════════════════════════════╝
+
+// --- COASTER DIMENSIONS ---
 OUTER_DIAMETER = 160;       // mm
-INNER_DIAMETER = 144;       // mm (at bottom, where candle sits)
+INNER_DIAMETER = 144;       // mm (candle is 140mm + 2mm clearance each side)
 HEIGHT = 20;                // mm (total height)
 BOTTOM_THICKNESS = 8;       // mm
-DRAFT_ANGLE = 7;            // degrees (range: 5-10 per doc)
+DRAFT_ANGLE = 7;            // degrees (doc: 5-10, for mold release)
 
-// === LOGO PARAMETERS ===
-LOGO_WIDTH = 100;           // mm (fits inside 144mm inner diameter)
-LOGO_DEPTH = 0.4;           // mm (per doc)
-LOGO_MIRRORED = true;       // Required for mold process
+// --- LOGO SETTINGS ---
+LOGO_ENABLED = true;        // true = show logo, false = no logo
+LOGO_WIDTH = 100;           // mm (must fit inside inner diameter)
+LOGO_DEPTH = 0.4;           // mm (doc: 0.4mm)
+LOGO_MIRRORED = true;       // true for mold process (logo reads correct on concrete)
 
-// === RENDER THE MODEL ===
-difference() {
-    // Base coaster
-    tapered_coaster(
-        outer_diameter = OUTER_DIAMETER,
-        inner_diameter = INNER_DIAMETER,
-        height = HEIGHT,
-        bottom_thickness = BOTTOM_THICKNESS,
-        draft_angle = DRAFT_ANGLE
-    );
+// ╔════════════════════════════════════════════╗
+// ║  DON'T EDIT BELOW UNLESS YOU KNOW OPENSCAD ║
+// ╚════════════════════════════════════════════╝
 
-    // Debossed logo cut into bottom
-    // Positioned at z=-0.05 to ensure clean cut through bottom surface
-    logo_deboss_flat(
-        logo_width = LOGO_WIDTH,
-        depth = LOGO_DEPTH,
-        mirrored = LOGO_MIRRORED,
-        z_offset = -0.05
-    );
+if (LOGO_ENABLED) {
+    difference() {
+        color("gold")
+        tapered_coaster(OUTER_DIAMETER, INNER_DIAMETER, HEIGHT, BOTTOM_THICKNESS, DRAFT_ANGLE);
+
+        color("darkred")
+        logo_deboss_flat(LOGO_WIDTH, LOGO_DEPTH, LOGO_MIRRORED, -0.05);
+    }
+} else {
+    color("gold")
+    tapered_coaster(OUTER_DIAMETER, INNER_DIAMETER, HEIGHT, BOTTOM_THICKNESS, DRAFT_ANGLE);
 }
