@@ -10,7 +10,7 @@
 
 include <BOSL2/std.scad>
 
-$fn = 50;  // Reduced for faster rendering (increase to 100 for final export)
+$fn = 10;  // Reduced for faster rendering (increase to 100 for final export)
 
 // ============================================
 // MODULE: hollow_vessel
@@ -289,3 +289,79 @@ module logo_deboss_flat(
             scale([mirror_scale, 1, 1])
                 logo_2d_scaled(logo_width);
 }
+
+// ============================================
+// MODULE: refill_cylinder
+// ============================================
+// Creates a solid cylinder master for candle refill molds
+// These are POSITIVE models - the silicone mold is cast around them
+//
+// Features:
+//   - Filleted (rounded) bottom edge for smooth mold release
+//   - Centering dimple on top for wick positioning
+//   - Solid construction for aggressive sanding/polishing
+//
+// Parameters:
+//   diameter        - External diameter of the cylinder
+//   height          - Total height of the cylinder
+//   bottom_fillet   - Radius of the bottom edge fillet (2-3mm typical)
+//   dimple_diameter - Diameter of the centering dimple (default 5mm)
+//   dimple_depth    - Depth of the centering dimple (default 2mm)
+//
+module refill_cylinder(
+    diameter,
+    height,
+    bottom_fillet,
+    dimple_diameter = 5,
+    dimple_depth = 2
+) {
+    radius = diameter / 2;
+
+    difference() {
+        // Main cylinder with filleted bottom edge using BOSL2
+        cyl(
+            d = diameter,
+            h = height,
+            rounding1 = bottom_fillet,  // Bottom edge fillet
+            rounding2 = 0,              // Top edge sharp (will be sanded)
+            anchor = BOTTOM
+        );
+
+        // Centering dimple on top (conical for easy wick insertion)
+        translate([0, 0, height])
+            cyl(
+                d1 = dimple_diameter,
+                d2 = dimple_diameter * 0.3,
+                h = dimple_depth + 0.1,
+                anchor = TOP
+            );
+    }
+}
+
+// ============================================
+// REFILL MOLD CONFIGURATIONS
+// ============================================
+// Solid cylinder masters for silicone mold making
+// Print settings: 0.08-0.10mm layer height, 4+ perimeters,
+// ironing ON, aligned seam, no supports needed
+
+// Refill Large (Centerpiece)
+REFILL_LARGE_DIAMETER = 120;
+REFILL_LARGE_HEIGHT = 75;
+REFILL_LARGE_FILLET = 3;
+
+// Refill Small (Signature)
+REFILL_SMALL_DIAMETER = 65;
+REFILL_SMALL_HEIGHT = 70;
+REFILL_SMALL_FILLET = 2;
+
+// ============================================
+// RENDER SELECTION
+// ============================================
+// Uncomment ONE of the following to render:
+
+// --- Refill Large (Centerpiece) ---
+// refill_cylinder(REFILL_LARGE_DIAMETER, REFILL_LARGE_HEIGHT, REFILL_LARGE_FILLET);
+
+// --- Refill Small (Signature) ---
+// refill_cylinder(REFILL_SMALL_DIAMETER, REFILL_SMALL_HEIGHT, REFILL_SMALL_FILLET);
